@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrchestAI Operator Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <p class="eyebrow">Execution Engine</p>
+        <h1 class="brand">Orches<span>t</span>AI</h1>
+      </div>
+      <nav class="topnav" aria-label="Workspace sections">
+        <button class="tab active" type="button">Build</button>
+        <button class="tab" type="button">History</button>
+        <button class="tab" type="button">Agent</button>
+      </nav>
+      <div class="account-block">
+        <span class="pro-badge">PRO</span>
+        <button class="avatar" type="button" aria-label="Open account menu">YO</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-input" aria-labelledby="input-heading">
+        <header class="panel-header">
+          <div class="window-dots" aria-hidden="true">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <div>
+            <p class="panel-kicker">INPUT</p>
+            <h2 id="input-heading">Request Builder</h2>
+          </div>
+        </header>
+
+        <label class="field-label" for="user-input">Request</label>
+        <textarea id="user-input" placeholder='Write what you need in plain text...&#10;&#10;e.g. "Review this code for security issues"'></textarea>
+
+        <section>
+          <div class="section-title-row">
+            <p class="label">Detected Skill</p>
+            <span id="detected-skill" class="mono-value">auto</span>
+          </div>
+          <div id="skill-grid" class="skill-grid"></div>
+        </section>
+
+        <section class="config-row">
+          <label>
+            <span class="label">Model</span>
+            <select id="model-select">
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            </select>
+          </label>
+          <label>
+            <span class="label">Iterations</span>
+            <select id="iterations-select">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+            </select>
+          </label>
+        </section>
+
+        <div class="action-stack">
+          <button id="build-button" class="primary-button" type="button">Build SPF</button>
+          <button id="generate-button" class="secondary-button" type="button" disabled>Generate Output</button>
+        </div>
+
+        <ol id="pipeline-tracker" class="pipeline-tracker"></ol>
+        <p id="status-message" class="status-message">Build the SPF first to expose the rule engine.</p>
+        <div id="clarification-candidates" class="clarification-candidates"></div>
+      </section>
+
+      <section class="panel panel-spf" aria-labelledby="spf-heading">
+        <header class="panel-header">
+          <div class="window-dots" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="dot active"></span>
+            <span class="dot"></span>
+          </div>
+          <div>
+            <p class="panel-kicker">SPF ENGINE</p>
+            <h2 id="spf-heading">Structured Prompt View</h2>
+          </div>
+        </header>
+
+        <dl class="skill-metadata">
+          <div><dt>Skill</dt><dd id="skill-name">Not built yet</dd></div>
+          <div><dt>Domain</dt><dd id="skill-domain">Domain pending</dd></div>
+          <div><dt>Confidence</dt><dd id="confidence-value">0.00</dd></div>
+          <div><dt>Model</dt><dd id="model-label">gemini-3.1-pro-preview</dd></div>
+        </dl>
+
+        <section class="rules-block">
+          <div class="section-title-row">
+            <p class="label">Extracted Rules</p>
+            <span id="rules-count" class="soft-badge">0</span>
+          </div>
+          <div id="rule-chips" class="rule-chips"></div>
+        </section>
+
+        <section class="spf-block">
+          <div class="section-title-row">
+            <p class="label">SPF Preview</p>
+            <div class="inline-actions">
+              <button id="rebuild-button" class="ghost-button" type="button">Rebuild SPF</button>
+              <button id="spf-toggle" class="ghost-button" type="button">Expand</button>
+            </div>
+          </div>
+          <pre id="spf-preview" class="spf-preview collapsed">Build SPF to inspect the generated structure.</pre>
+        </section>
+      </section>
+
+      <section class="panel panel-output" aria-labelledby="output-heading">
+        <header class="panel-header">
+          <div class="window-dots" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot active"></span>
+          </div>
+          <div>
+            <p class="panel-kicker">OUTPUT + SCORE</p>
+            <h2 id="output-heading">Candidate Selection</h2>
+          </div>
+        </header>
+
+        <section class="score-card">
+          <div class="score-header">
+            <p class="label">Best Candidate</p>
+            <strong id="score-value">-- / --</strong>
+          </div>
+          <div class="score-bar">
+            <div id="score-bar-fill" class="score-bar-fill"></div>
+          </div>
+          <div class="score-footer">
+            <span id="score-percent" class="mono-value">0%</span>
+            <span id="score-state" class="score-state neutral">Awaiting generation</span>
+          </div>
+        </section>
+
+        <section class="output-block">
+          <div class="section-title-row">
+            <p class="label">Best Output</p>
+          </div>
+          <article id="best-output" class="output-surface">Generate output to view the top candidate.</article>
+          <button id="copy-output" class="ghost-button full-width" type="button">Copy Output</button>
+        </section>
+
+        <section class="validators-block">
+          <p class="label">Validator Breakdown</p>
+          <ul id="validator-list" class="validator-list"></ul>
+        </section>
+
+        <p id="run-metadata" class="run-metadata">skill: -- | iterations: -- | model: -- | cost: --</p>
+
+        <section class="alternatives-block">
+          <div class="section-title-row">
+            <p class="label">Alternatives</p>
+            <span id="alternatives-count" class="soft-badge">0</span>
+          </div>
+          <div id="alternatives-list" class="alternatives-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
